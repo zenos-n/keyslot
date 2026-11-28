@@ -72,10 +72,20 @@ def start_vault():
     assert session.vault.unlocked
     app.set_background(False)
     assert app.active_session.window.selected_entry.title == "Example"
+    view = app.active_session.window
+    entry = view.selected_entry
+    for has_totp in (False, True):
+        with patch.object(entry, "totp", has_totp):
+            view.render_detail(entry)
+            assert view.inner.get_content().measure(Gtk.Orientation.HORIZONTAL, -1).minimum <= 360, \
+                "Entry details must fit the minimum window width, including OTP actions"
+            assert view.inner.measure(Gtk.Orientation.HORIZONTAL, -1).minimum <= 650, \
+                "Entry list and details must fit before their collapse breakpoint"
+    view.render_detail(entry)
     widgets = [app.active_session.window.detail]
     while widgets:
         widget = widgets.pop()
-        if isinstance(widget, Gtk.Button):
+        if isinstance(widget, (Gtk.Button, Gtk.MenuButton)) and not isinstance(widget.get_parent(), Gtk.MenuButton):
             parent = widget.get_parent()
             while parent and not isinstance(parent, Adw.ActionRow):
                 parent = parent.get_parent()

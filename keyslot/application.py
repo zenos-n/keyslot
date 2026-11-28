@@ -1667,7 +1667,7 @@ class DatabaseView(Gtk.Box):
         self.detail.append(custom)
         otp_settings = Gtk.Button(label=_tr("Configure One-Time Password…"))
         otp_settings.connect("clicked", lambda *_: self.app.setup_totp(entry))
-        otp_actions = Gtk.Box(spacing=12, homogeneous=True)
+        otp_actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         otp_actions.append(otp_settings)
         if entry.totp:
             qr = Gtk.Button(label=_tr("Show Authenticator QR Code…"))
@@ -1698,7 +1698,7 @@ class DatabaseView(Gtk.Box):
             history = Gtk.Button(label=_ntrf('View History ({count} Version)', 'View History ({count} Versions)', entry.history_count))
             history.connect("clicked", lambda *_: self.app.show_history(entry))
             self.detail.append(history)
-        actions = Gtk.Box(spacing=12, homogeneous=True)
+        actions = Gtk.Box(spacing=12)
         from . import entry_actions
         duplicate = Gtk.Button(label=_tr("Duplicate Entry…"), sensitive=entry.addressable and not entry.recycled)
         duplicate.connect("clicked", lambda *_: entry_actions.choose(self.app, [entry], "duplicate"))
